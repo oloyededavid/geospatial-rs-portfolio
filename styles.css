@@ -1101,7 +1101,7 @@ html:not(.js) .lx { grid-template-columns: 1fr; }
 
 /* ---------- Certificates: one card beside the About text that turns to the next every five seconds; arrows and swipe ---------- */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cx { --dur: 5s; width: min(100%, 26rem); margin: var(--s-7) auto 0; scroll-margin-top: 96px; }
+.cx { --dur: 5s; width: min(calc(100% - 20px), 26rem); margin: var(--s-7) auto 0; scroll-margin-top: 96px; }
 .cx-stage { position: relative; aspect-ratio: 900 / 637; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cx-sheet { position: absolute; inset: 0; background: #f4f4f2; border: 1px solid #dddcd6; border-radius: 4px; transform: rotate(3deg) translate(6px, 6px); transition: transform .9s var(--ease); }
 .cx-cards { position: absolute; inset: 0; }
