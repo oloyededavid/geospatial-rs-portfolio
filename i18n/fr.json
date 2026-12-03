@@ -245,10 +245,6 @@
     "Map of the Mau Forest Complex study box in Kenya, with the forest mapped in 2025 shaded green and Kericho, Molo, Njoro, Nakuru, Bomet and Narok marked.": "Carte de la zone d’étude du complexe forestier de Mau, au Kenya, avec la forêt cartographiée en 2025 en vert et Kericho, Molo, Njoro, Nakuru, Bomet et Narok indiqués.",
     "Map of Mozambique divided into its 159 districts, with Lichinga, Pemba, Tete, Nampula, Quelimane, Beira and Maputo marked.": "Carte du Mozambique divisé en ses 159 districts, avec Lichinga, Pemba, Tete, Nampula, Quelimane, Beira et Maputo indiqués.",
     "Map of Africa with the footprints of the catalogue’s 32 items in seven collections: study areas across Nigeria and Benin, the Lake Chad basin and Mozambique.": "Carte de l’Afrique avec l’emprise des 32 éléments du catalogue, répartis en sept collections : zones d’étude au Nigeria et au Bénin, bassin du lac Tchad et Mozambique.",
-    "Satellite views of Lagos and Ho Chi Minh City side by side, 11,320 km apart, with a panel naming City Twins and the distance between the two cities.": "Vues satellite de Lagos et d’Hô Chi Minh-Ville côte à côte, à 11 320 km l’une de l’autre, avec un encadré indiquant City Twins et la distance entre les deux villes.",
-    "FloodScope flood map at Lokoja, Nigeria, on satellite imagery: new flood water in blue and permanent water in dark blue along the Niger and Benue, with a panel giving 22.4 km² of new flood water.": "Carte des inondations de FloodScope à Lokoja, au Nigeria, sur imagerie satellite : nouvelle eau de crue en bleu et eau permanente en bleu foncé le long du Niger et de la Bénoué, avec un encadré indiquant 22,4 km² de nouvelle eau de crue.",
-    "AgroSignal map of farmland around Bagwai, Kano State, mostly green where the June to October 2026 season was greener than in 2001–2020, with a panel giving a regional z-score of +2.97.": "Carte AgroSignal des terres agricoles autour de Bagwai, dans l’État de Kano, surtout en vert là où la saison de juin à octobre 2026 était plus verte qu’en 2001–2020, avec un encadré indiquant un score z régional de +2,97.",
-    "GeoValidate map of the Mau Forest sample points in coloured 10 km blocks, one colour per spatial fold, with a panel giving accuracy falling from 93.2% with random folds to 88.8% with spatial blocks.": "Carte GeoValidate des points d’échantillon de la forêt de Mau dans des blocs colorés de 10 km, une couleur par pli spatial, avec un encadré indiquant une précision passant de 93,2 % avec des plis aléatoires à 88,8 % avec des blocs spatiaux.",
     "Filter projects": "Filtrer les projets",
     "Layout": "Affichage",
     "Previous certificate": "Certificat précédent",
@@ -265,7 +261,11 @@
     "Certificate: Delta Planning and Management, IHE Delft": "Certificat : Delta Planning and Management, IHE Delft",
     "Enlarge certificate": "Agrandir le certificat",
     "Close": "Fermer",
-    "Certificate": "Certificat"
+    "Certificate": "Certificat",
+    "Satellite views of Lagos and Ho Chi Minh City side by side.": "Vues satellite de Lagos et d’Hô-Chi-Minh-Ville côte à côte.",
+    "FloodScope flood map at Lokoja, Nigeria, on satellite imagery: new flood water in blue and permanent water in dark blue along the Niger and Benue, October 2022.": "Carte FloodScope à Lokoja (Nigeria) sur imagerie satellite : nouvelles eaux de crue en bleu et eaux permanentes en bleu foncé le long du Niger et de la Bénoué, octobre 2022.",
+    "AgroSignal grid over farmland near Bagwai, Kano State: green tiles where the season was greener than usual, orange where it was browner.": "Grille AgroSignal sur des terres agricoles près de Bagwai (État de Kano) : cases vertes là où la saison a été plus verte que d’habitude, orange là où elle a été plus brune.",
+    "GeoValidate sample points in the Mau Forest, Kenya, on satellite imagery, one colour per spatial fold.": "Points d’échantillonnage GeoValidate dans la forêt de Mau (Kenya) sur imagerie satellite, une couleur par pli spatial."
   },
   "js": {
     "Change since 1975": "Évolution depuis 1975",
