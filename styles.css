@@ -820,7 +820,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .site-footer .ft .f-credits { max-width: none; white-space: nowrap; }
 @media (max-width: 1100px) { .site-footer .ft { grid-template-columns: 1fr; justify-items: center; text-align: center; } .site-footer .ft .f-credits { white-space: normal; justify-self: center; text-align: center; } }
 .site-footer .ft-nav { gap: 0 !important; }
-@media (max-width: 560px) { .site-footer .ft-nav a { padding: 4px 9px; font-size: .6875rem; } .site-footer .ft-nav { flex-wrap: nowrap; } }
+@media (max-width: 560px) { .site-footer .ft-nav a { padding: 4px 8px; font-size: .75rem; letter-spacing: .02em; } .site-footer .ft-nav { flex-wrap: wrap; row-gap: 4px !important; } .site-footer .ft-nav a + a { border-left: 0; } }
 /* About heading row: email on the right */
 .sh--row { justify-content: space-between; align-items: baseline; flex-wrap: wrap; row-gap: 10px; }
 .about { padding-bottom: var(--s-8); }
@@ -1090,7 +1090,7 @@ html:not(.js) .lx { grid-template-columns: 1fr; }
 #twin .tp-lead { text-wrap: balance; }
 .tw-facts thead th:first-child { width: 40%; }
 @media (max-width: 560px) { .tw-how summary { min-height: 44px; } }
-@media (max-width: 400px) { .tw-facts thead th { font-size: .625rem; letter-spacing: .04em; } }
+@media (max-width: 400px) { .tw-facts thead th { font-size: .75rem; letter-spacing: .02em; } }
 .tw-facts thead th { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; vertical-align: bottom; padding-right: 10px; }
 .tw-facts thead th .tw-k { margin-right: 6px; }
 @media (min-width: 861px) and (max-width: 1120px) { .tw-facts tbody th { font-size: .875rem; } .tw-facts td { font-size: .8125rem; } }
@@ -1153,14 +1153,16 @@ html:not(.js) .cx-bar, html:not(.js) .cx-zoom { display: none; }
 .tw-match .tw-mh:first-child { margin-top: 0; }
 .tw-tier { margin: 0 0 var(--s-3); font-size: var(--fs-small); color: var(--ink); line-height: 1.5; }
 .tw-tier.weak { color: #7a4a00; }
-.tw-mt { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tw-mt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .tw-mt th, .tw-mt td { padding: 8px 8px 8px 0; border-bottom: 1px solid #efeeea; text-align: left; font-weight: 400; }
 .tw-mt thead th { font-size: .75rem; color: var(--ink-3); padding-top: 0; }
 .tw-mt tbody th { color: var(--ink-2); width: 40%; }
 .tw-mt td { font-family: var(--mono); font-size: .8125rem; }
+.tw-mt th, .tw-mt td { hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 400px) { .tw-mt th, .tw-mt td { padding-right: 6px; } .tw-mt td { font-size: .75rem; } .tw-mt tbody th { width: 34%; font-size: .8125rem; } }
 .tw-in { color: #2f6b3a; } .tw-out { color: #a3302a; }
 .tw-note { margin: var(--s-2) 0 0; font-size: .8125rem; color: var(--ink-3); }
-.tw-tag { display: inline-block; font-size: .6875rem; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; line-height: 16px; vertical-align: 1px; }
+.tw-tag { display: inline-block; font-size: .75rem; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; line-height: 16px; vertical-align: 1px; }
 .tw-alt { display: flex; flex-wrap: wrap; gap: 8px; }
 .tw-alt button { display: grid; text-align: left; gap: 1px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font: inherit; font-size: .875rem; color: var(--ink); cursor: pointer; transition: border-color .2s; }
 .tw-alt button span { font-size: .75rem; color: var(--ink-3); }
