@@ -52,12 +52,40 @@
 
 
 
+    // card tags stay on one line: drop whole tags that do not fit rather than cutting them
+    const fitTags = () => document.querySelectorAll('.inset .tags').forEach(ul => {
+        const li = [...ul.children]; li.forEach(x => x.classList.remove('off'));
+        const r = ul.getBoundingClientRect().right; li.forEach(x => { if (x.getBoundingClientRect().right > r + 1) x.classList.add('off'); });
+    });
+    fitTags(); document.fonts && document.fonts.ready.then(fitTags); addEventListener('resize', () => requestAnimationFrame(fitTags));
+    // About: the paragraph darkens word by word as it scrolls through the screen
+    const abPs = [...document.querySelectorAll('.ab-text > p:not(.ab-lead)')], abP = abPs[0] && abPs[0].parentElement;
+    if (abP && !reduced) {
+        const walk = n => { [...n.childNodes].forEach(c => {
+            if (c.nodeType === 3 && c.textContent.trim()) {
+                const f = document.createDocumentFragment();
+                c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) f.append(w); else { const s = document.createElement('span'); s.className = 'rw'; s.textContent = w; f.append(s); } });
+                c.replaceWith(f);
+            } else if (c.nodeType === 1 && c.tagName !== 'svg') walk(c);
+        }); };
+        abPs.forEach(walk);
+        const words = [...abP.querySelectorAll('.rw')];
+        let lastK = -1;
+        const read = () => {
+            const r0 = abPs[0].getBoundingClientRect(), r1 = abPs[abPs.length - 1].getBoundingClientRect(), r = { top: r0.top, height: r1.bottom - r0.top }, vh = innerHeight;
+            const p = Math.max(0, Math.min(1, (vh * 0.8 - r.top) / (r.height + vh * 0.15)));
+            const k = Math.round(p * words.length);
+            if (k === lastK) return; lastK = k;
+            words.forEach((w, i) => w.classList.toggle('on', i < k));
+        };
+        addEventListener('scroll', () => requestAnimationFrame(read), { passive: true }); addEventListener('resize', read); read();
+    }
     // language switcher: remember the choice and keep the current section
     document.querySelectorAll('.lang a[data-lang]').forEach(a => a.addEventListener('click', () => {
         try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {}
         // keep the reader's place: the hash if there is one, otherwise the section now on screen
         let h = location.hash;
-        if (!h) { const ids = ['top', 'studies', 'tools', 'about', 'skills']; let best = null;
+        if (!h) { const ids = ['top', 'map', 'studies', 'about', 'skills']; let best = null;
             ids.forEach(id => { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= innerHeight * .35) best = id; });
             h = best && best !== 'top' ? '#' + best : ''; }
         a.href = a.href.split('#')[0] + h;
@@ -69,56 +97,35 @@
         catch (e) { location.href = 'mailto:' + b.dataset.copy; return; }
         b._t = setTimeout(() => { label.textContent = was; }, 1800);
     }));
-    // research and products: one search box over both lists, topic filters over the research, a grid or row view
+    // projects and tools: filter pills with live counts, and a grid or row view remembered on this device
     const list = document.querySelector('#studies .inset-list');
     if (list) {
         const T = k => (window.I18N && window.I18N[k]) || k;
-        const studies = [...list.querySelectorAll('.inset')];
-        const products = [...document.querySelectorAll('#tools .inset')];
+        const cards = [...list.querySelectorAll('.inset')];
         const pills = [...document.querySelectorAll('.pf-f')];
         const views = [...document.querySelectorAll('.pf-v')];
-        const q = document.getElementById('pf-q'), status = document.getElementById('pf-status'), reset = document.querySelector('.pf-reset');
-        const empties = [...document.querySelectorAll('.pf-empty')];
-        // text to search: title, description, tags and the "about" details, without accents and case
-        const fold = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-        const words0 = c => { const k = c.cloneNode(true); k.querySelectorAll('summary, dt, .inset-n, .inset-actions').forEach(e => e.remove()); return fold(k.textContent.replace(/\s+/g, ' ')); };
-        const hay = new Map([...studies, ...products].map(c => [c, words0(c)]));
-        let first = true;
-        let f = 'all';
-        const topic = c => f === 'all' || c.dataset.cat === f;
-        const hit = (c, words) => words.every(w => hay.get(c).includes(w));
-        const apply = () => {
-            const words = fold(q ? q.value : '').split(/\s+/).filter(Boolean);
-            let ns = 0, np = 0;
-            studies.forEach(c => { const on = topic(c) && hit(c, words); c.classList.toggle('pf-hide', !on); if (on) { ns++; if (!first) c.classList.add('in'); } });
-            products.forEach(c => { const on = hit(c, words); c.classList.toggle('pf-hide', !on); if (on) { np++; if (!first) c.classList.add('in'); } });
-            pills.forEach(p => { p.setAttribute('aria-pressed', String(p.dataset.filter === f));
-                const n = p.querySelector('.pf-n'); if (n) n.textContent = studies.filter(c => (p.dataset.filter === 'all' || c.dataset.cat === p.dataset.filter) && hit(c, words)).length; });
-            if (empties[0]) empties[0].hidden = ns > 0;
-            if (empties[1]) empties[1].hidden = np > 0;
-            if (status) status.textContent = T('Showing {a} of {b} studies and {c} of {d} products').replace('{a}', ns).replace('{b}', studies.length).replace('{c}', np).replace('{d}', products.length);
-            if (reset) reset.hidden = !words.length && f === 'all';
-            first = false;
+        const status = document.getElementById('pf-status');
+        const match = (card, f) => f === 'all' || card.dataset.cat === f;
+        pills.forEach(p => { const n = p.querySelector('.pf-n'); if (n) n.textContent = cards.filter(c => match(c, p.dataset.filter)).length; });
+        const filter = f => {
+            let shown = 0;
+            cards.forEach(c => { const on = match(c, f); c.classList.toggle('pf-hide', !on); if (on) { shown++; c.classList.add('in'); } });
+            pills.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.filter === f)));
+            if (status) status.textContent = T('{n} shown').replace('{n}', shown);
         };
-        let tq;
-        if (q) q.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(apply, 120); });
-        if (q) q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { clearTimeout(tq); q.value = ''; apply(); } });
-        pills.forEach(p => p.addEventListener('click', () => { f = p.dataset.filter; apply(); }));
-        if (reset) reset.addEventListener('click', () => { if (q) q.value = ''; f = 'all'; apply(); if (q) q.focus(); });
         const view = v => {
             list.classList.toggle('is-row', v === 'row');
             views.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
             try { localStorage.setItem('pf-view', v); } catch (e) {}
         };
+        pills.forEach(p => p.addEventListener('click', () => filter(p.dataset.filter)));
         views.forEach(b => b.addEventListener('click', () => view(b.dataset.view)));
         try { if (localStorage.getItem('pf-view') === 'row') view('row'); } catch (e) {}
-        apply();
-    }
-    // research interests: the moving line can be paused, and stays still with reduced motion
-    const tw = document.querySelector('.ticker-wrap'), tb = tw && tw.querySelector('.ticker-toggle');
-    if (tw && tb) {
-        if (reduced) tb.hidden = true;
-        tb.addEventListener('click', () => { const on = tb.dataset.paused !== 'true'; tb.dataset.paused = String(on); tw.classList.toggle('paused', on); });
+        // the "Tools" menu link opens the catalogue filtered to the tools
+        const toTools = () => filter('tool');
+        document.querySelectorAll('a[data-filter-link]').forEach(a => a.addEventListener('click', () => filter(a.dataset.filterLink)));
+        if (location.hash === '#tools') toTools();
+        addEventListener('hashchange', () => { if (location.hash === '#tools') toTools(); });
     }
     // certificates: one card that turns to the next every five seconds (the progress line drives the timing);
     // arrows, swipe and the arrow keys step through; it pauses on hover, focus, off screen, or with reduced motion
@@ -126,22 +133,19 @@
     if (cx) {
         const cards = [...cx.querySelectorAll('.cx-cards img')], bar = cx.querySelector('.cx-prog i'), stage = cx.querySelector('.cx-stage');
         const view = cx.querySelector('.cx-view'), vimg = view && view.querySelector('img');
-        let cur = 0, seen = !('IntersectionObserver' in window), over = false, inside = false, swiped = false, paused = reduced, chose = false;
-        const now = cx.querySelector('.cx-now'), pb = cx.querySelector('.cx-pause');
-        const label = () => { if (now) now.textContent = (cards[cur].alt || '').replace(/^[^:]+:\s*/, '') + '  ·  ' + (cur + 1) + ' / ' + cards.length; };
-        const restart = () => { cx.classList.remove('run'); void bar.offsetWidth; if (!paused) cx.classList.add('run'); };
-        const hold = () => cx.classList.toggle('hold', paused || (!chose && (over || inside)) || !seen || document.hidden || (view && view.open));
+        let cur = 0, seen = false, over = false, inside = false, swiped = false;
+        const restart = () => { cx.classList.remove('run'); void bar.offsetWidth; if (!reduced) cx.classList.add('run'); };
+        const hold = () => cx.classList.toggle('hold', over || inside || !seen || document.hidden || (view && view.open));
         const sync = () => { if (vimg) { vimg.src = cards[cur].currentSrc || cards[cur].src; vimg.alt = cards[cur].alt; } };
-        const go = (n, dir, auto) => {
-            if (now) now.setAttribute('aria-live', auto ? 'off' : 'polite');
+        const go = (n, dir) => {
             const next = (n + cards.length) % cards.length; if (next === cur) return;
             cx.dataset.dir = String(dir);
             cards.forEach(c => c.classList.remove('out'));
             const prev = cards[cur]; prev.classList.remove('on'); prev.classList.add('out'); prev.setAttribute('aria-hidden', 'true');
-            cur = next; const c = cards[cur]; c.classList.add('on'); c.removeAttribute('aria-hidden'); label();
+            cur = next; const c = cards[cur]; c.classList.add('on'); c.removeAttribute('aria-hidden');
             restart(); if (view && view.open) { sync(); if (!reduced) vimg.animate([{ opacity: .3, transform: `translateX(${dir * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.75,.15,1)' }); }
         };
-        bar.addEventListener('animationend', () => go(cur + 1, 1, true));
+        bar.addEventListener('animationend', () => go(cur + 1, 1));
         cx.querySelectorAll('.cx-step').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.step, +b.dataset.step)));
         cx.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const d = e.key === 'ArrowRight' ? 1 : -1; go(cur + d, d); } });
         let x0 = null;
@@ -156,12 +160,11 @@
             view.addEventListener('close', () => { hold(); cx.querySelector('.cx-zoom').focus({ preventScroll: true }); });
             view.addEventListener('contextmenu', e => e.preventDefault());
         } else if (view) cx.querySelector('.cx-zoom').hidden = true;
-        cx.addEventListener('mouseenter', () => { over = true; hold(); }); cx.addEventListener('mouseleave', () => { over = false; chose = false; hold(); });
-        cx.addEventListener('focusin', () => { inside = true; hold(); }); cx.addEventListener('focusout', e => { inside = cx.contains(e.relatedTarget); if (!inside) chose = false; hold(); });
+        cx.addEventListener('mouseenter', () => { over = true; hold(); }); cx.addEventListener('mouseleave', () => { over = false; hold(); });
+        cx.addEventListener('focusin', () => { inside = true; hold(); }); cx.addEventListener('focusout', () => { inside = cx.contains(document.activeElement); hold(); });
         document.addEventListener('visibilitychange', hold);
-        if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; hold(); }, { threshold: .4 }).observe(cx);
-        if (pb) { if (reduced) pb.hidden = true; pb.addEventListener('click', () => { paused = !paused; chose = !paused; pb.dataset.paused = String(paused); restart(); hold(); }); }
-        label(); hold(); restart();
+        new IntersectionObserver(es => { seen = es[0].isIntersecting; hold(); }, { threshold: .4 }).observe(cx);
+        hold(); restart();
     }
     // about: stagger in when it scrolls into view
     const about = document.querySelector('.about');
