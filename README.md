@@ -2,15 +2,15 @@
 
 Source for [oloyededavid.github.io/geospatial-rs-portfolio](https://oloyededavid.github.io/geospatial-rs-portfolio/).
 
-A one-page site in English, French and German: an introduction with a globe and timeline, a searchable card for each of the nine projects that opens its study site, and an About section with skills. Static files only, served by GitHub Pages from `main`.
+A one-page site in English, French and German: an introduction with a globe and timeline, a Research section with the nine studies, a Products section with the four browser tools (City Twins, FloodScope, AgroSignal, GeoValidate), and an About section with certificates and skills. One search box covers both lists; the topic filters apply to the studies. Each card has an "About this study" or "About this product" panel with its data, method, result or outputs, and limits, taken from the project's own README and paper. Static files only, served by GitHub Pages from `main`.
 
 ## Files
 
 - `index.html`: the English page and the source for the translations.
 - `fr/index.html`, `de/index.html`: generated from `index.html` and `i18n/*.json`. Do not edit them by hand.
 - `styles.css`: one stylesheet, with design tokens (colour, type, spacing) at the top.
-- `script.js`: reveal on scroll, the current section in the header and the language switch. The page reads correctly without it.
-- `globe.js`: the globe and timeline in the introduction.
+- `script.js`: reveal on scroll, the current section in the header, the language switch, search and filters, the certificate card and the ticker pause. The page reads correctly without it: every card shows and the panels open as plain `<details>`.
+- `globe.js`: the globe and timeline in the introduction. The first stop is the Big Bang, drawn without a planet; Earth forms at the second stop, about 9 billion years later, and a break mark on the rule shows the gap.
 - `lagos.js`: the Lagos map tour, drawn from `assets/lagos-lga.json`. Not loaded since the Lagos card became a standard card.
 - `assets/projects/`: WebP images of each project at several widths. Each one is a real output of the study (see below).
 - `assets/fonts/`: self-hosted fonts (Satoshi, Zodiak, Newsreader, Geist Mono) and `range-dash*.woff`, an en dash taken from DejaVu Sans, because Satoshi's en dash is almost as wide as an em dash.
@@ -49,7 +49,11 @@ python3 tools/sync_nav.py          # rewrite the study bar, next-study card and 
 
 ## Certificates
 
-`assets/certificates/*.webp` are 900-pixel previews of the first page of each certificate, made from the PDFs the author holds. The PDFs are not in the repository and the page offers no download. They sit beside the About text as one card that turns to the next every five seconds, with arrows and swipe; each image's description names the course and its issuer.
+`assets/certificates/*.webp` are 900-pixel previews of the first page of each certificate, made from the PDFs the author holds. The PDFs are not in the repository and the page offers no download. They sit beside the About text as one card that turns to the next every five seconds, with arrows, swipe and a pause button; with reduced motion they do not turn on their own. A caption names the current course and issuer, and "All 9 certificates" lists every one as text.
+
+## Skills
+
+Each skill shows its evidence: the numbers of the research studies that use it, the names of the products, "all" for every project, or "course" for skills from training and work that none of these projects shows. The mapping was made by reading each repository, so update it when a project changes.
 
 ## Editing
 
