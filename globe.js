@@ -1,4 +1,5 @@
-/* The hero: Earth through time, from the Big Bang to today, with a tick scrubber beneath it.
+/* The hero: a timeline from the Big Bang to today, with a tick scrubber beneath it. The first stop is the early
+   universe, drawn as light with no planet; Earth appears from its formation 4.6 billion years ago.
    Canvas only, no libraries. Surfaces are generated from noise; "Today" uses assets/earth.jpg.
    Plays on its own until the visitor drags or uses the arrow keys. Reduced motion: no spin, no autoplay. */
 (() => {
@@ -7,8 +8,8 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, D = Math.PI / 180;
 
     const ST = [
-        { t: T('13.8 billion years ago'), h: T('Big Bang'), s: T('The universe begins'), k: 'sun', lon: 0 },
-        { t: T('4.6 billion years ago'), h: T('Protoplanet'), s: T('Dust and rock collide'), k: 'proto', lon: 0 },
+        { t: T('13.8 billion years ago'), h: T('Big Bang'), s: T('The universe begins. Earth forms about 9 billion years later'), k: 'sun', lon: 0 },
+        { t: T('4.6 billion years ago'), h: T('Earth forms'), s: T('Dust and rock collide around the young Sun'), k: 'proto', lon: 0 },
         { t: T('4.5 billion years ago'), h: T('Magma ocean'), s: T('The surface is molten'), k: 'magma', lon: 0 },
         { t: T('4.4 billion years ago'), h: T('First oceans'), s: T('Steam falls as rain'), k: 'oceans', lon: 0 },
         { t: T('3.5 billion years ago'), h: T('First life'), s: T('Microbes under a hazy sky'), k: 'life', lon: 0 },
@@ -198,16 +199,23 @@
         sctx.putImageData(img, 0, 0);
         const sunA = (kA === 'sun' ? 1 - m : 0) + (kB === 'sun' ? m : 0);
         ctx.clearRect(0, 0, S, S);
-        if (sunA > 0) {
-            const g = ctx.createRadialGradient(CX, CY, R * 0.9, CX, CY, S * 0.5);
-            g.addColorStop(0, `rgba(255,140,50,${0.42 * sunA})`); g.addColorStop(0.35, `rgba(255,170,90,${0.12 * sunA})`); g.addColorStop(1, 'rgba(255,200,150,0)');
+        if (sunA > 0) {                          // the early universe: a burst of light and scattered points, no planet
+            const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, S * 0.5);
+            g.addColorStop(0, `rgba(255,250,235,${0.95 * sunA})`); g.addColorStop(0.18, `rgba(255,196,120,${0.7 * sunA})`);
+            g.addColorStop(0.5, `rgba(255,150,80,${0.22 * sunA})`); g.addColorStop(1, 'rgba(255,200,150,0)');
             ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+            ctx.fillStyle = `rgba(120,90,60,${0.55 * sunA})`;
+            for (let k = 0; k < 90; k++) { const a = k * 2.399, r = R * 0.35 + (k * 37 % 100) / 100 * R * 1.25; ctx.fillRect(CX + Math.cos(a) * r, CY + Math.sin(a) * r * 0.92, 1.6, 1.6); }
         }
+        const planet = 1 - sunA;
+        if (planet <= 0) return true;
+        ctx.globalAlpha = planet;
         ctx.save(); ctx.translate(CX, CY + R * 1.2); ctx.scale(1, 0.13);
         const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
         sh.addColorStop(0, 'rgba(20,20,18,.20)'); sh.addColorStop(1, 'rgba(20,20,18,0)'); ctx.fillStyle = sh;
         ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
         ctx.drawImage(sph, CX - SW / 2, CY - SW / 2);
+        ctx.globalAlpha = 1;
         return true;
     }
 
@@ -217,6 +225,7 @@
     const ends = fig.querySelectorAll('.g-ends span');
     const NT = 37, ticks = [];
     for (let i = 0; i < NT; i++) { const e = document.createElement('i'); e.style.left = (i / (NT - 1) * 100) + '%'; if (i % 4 === 0) e.className = 'k'; tickBox.appendChild(e); ticks.push(e); }
+    { const gap = document.createElement('span'); gap.className = 'g-gap'; gap.style.left = (0.5 / LAST * 100) + '%'; rule.appendChild(gap); }   // about 9 billion years pass here
     const pos = i => i / LAST;
     function caption(i) {
         const s = ST[i]; cap.textContent = s.t; hEl.textContent = s.h; sEl.textContent = s.s;
