@@ -50,85 +50,104 @@
     }
     function norm(x, y, z) { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; }
 
-    // ---------- noise ----------
-    const P = new Uint8Array(512); { let s = 7; const p = [...Array(256).keys()];
-        for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
-        for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
-    const hv = (i, j, k) => P[P[P[i & 255] + (j & 255)] + (k & 255)] / 255;
-    const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
-    function vnoise(x, y, z) {
-        const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = sm(x - xi), v = sm(y - yi), w = sm(z - zi);
-        return lerp(lerp(lerp(hv(xi, yi, zi), hv(xi + 1, yi, zi), u), lerp(hv(xi, yi + 1, zi), hv(xi + 1, yi + 1, zi), u), v),
-                    lerp(lerp(hv(xi, yi, zi + 1), hv(xi + 1, yi, zi + 1), u), lerp(hv(xi, yi + 1, zi + 1), hv(xi + 1, yi + 1, zi + 1), u), v), w);
-    }
-    function fbm(x, y, z, o) { let s = 0, a = 0.5, n = 0; for (let i = 0; i < o; i++) { s += a * vnoise(x, y, z); n += a; x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; } return s / n; }
-    const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
-    const angDeg = (la1, lo1, la2, lo2) => Math.acos(Math.max(-1, Math.min(1,
-        Math.sin(la1 * D) * Math.sin(la2 * D) + Math.cos(la1 * D) * Math.cos(la2 * D) * Math.cos((lo1 - lo2) * D)))) / D;
-
     // ---------- surfaces ----------
-    let earth = null, land = null;       // earth.jpg resampled to TW x TH, and its land mask
-    const SURF = {
-        sun(x, y, z) { const n = fbm(x * 2.6 + 9, y * 2.6, z * 2.6, 5), m = fbm(x * 6, y * 6 + 3, z * 6, 3);
-            return mix([255, 249, 232], [246, 166, 58], ss(0.42, 0.72, n * 0.75 + m * 0.25)); },
-        proto(x, y, z) { const n = fbm(x * 3 + 2, y * 3, z * 3, 5), c = fbm(x * 9, y * 9 + 5, z * 9, 3), g = fbm(x * 16 + 7, y * 16, z * 16, 2);
-            let col = mix([34, 31, 29], [92, 84, 76], ss(0.3, 0.75, n)); col = mix(col, [120, 110, 98], ss(0.66, 0.74, c) * 0.6);
-            return mix(col, [255, 160, 55], ss(0.72, 0.78, g)); },
-        magma(x, y, z) { const n = fbm(x * 3, y * 3 + 1, z * 3, 4), m = 1 - Math.abs(2 * fbm(x * 4.5 + 3, y * 4.5, z * 4.5, 4) - 1);
-            const col = mix([112, 24, 12], [205, 72, 26], ss(0.35, 0.7, n)); return mix(col, [255, 205, 90], ss(0.86, 0.95, m)); },
-        oceans(x, y, z) { const n = fbm(x * 3, y * 3, z * 3 + 4, 4), c = fbm(x * 3.2 + 5, y * 3.2, z * 3.2, 5), v = fbm(x * 15, y * 15, z * 15 + 2, 2);
-            let col = mix([20, 28, 36], [42, 54, 64], n); col = mix(col, [236, 240, 243], ss(0.55, 0.66, c));
-            return mix(col, [240, 130, 50], ss(0.8, 0.84, v) * 0.9); },
-        life(x, y, z) { const n = fbm(x * 3, y * 3 + 2, z * 3, 4), i = fbm(x * 4 + 8, y * 4, z * 4, 5);
-            const col = mix([16, 84, 78], [32, 122, 106], n); return mix(col, [150, 112, 62], ss(0.67, 0.71, i)); },
-        oxid(x, y, z) { const n = fbm(x * 3, y * 3, z * 3 + 6, 4), r = fbm(x * 3.4 + 1, y * 3.4, z * 3.4, 5);
-            const col = mix([22, 60, 150], [40, 92, 190], n); return mix(col, mix([200, 86, 48], [150, 56, 36], n), ss(0.6, 0.64, r)); },
-        snow(x, y, z, lat) { const n = fbm(x * 5, y * 5, z * 5, 4), w = fbm(x * 4 + 3, y * 4, z * 4, 4);
-            const col = mix([214, 227, 237], [245, 248, 251], n); return mix(col, [104, 160, 198], ss(0.6, 0.64, w) * ss(26, 12, Math.abs(lat))); },
-        pangaea(x, y, z, lat, lon) {
-            const n = fbm(x * 3 + 4, y * 3, z * 3, 5), sp = fbm(x * 22, y * 22, z * 22, 2);
-            const d = angDeg(lat, lon, 2, 0), r = 58 + 26 * (n - 0.5) * 2;
-            const bite = angDeg(lat, lon, 4, 52) < 26 + 10 * (n - 0.5);
-            const ocean = mix([22, 64, 150], [44, 104, 196], ss(70, 0, Math.abs(lat)));
-            if (d > r || bite) return ocean;
-            const sand = mix([206, 180, 130], [230, 206, 158], sp);
-            return mix(sand, [70, 150, 58], ss(r - 16, r - 4, d));
-        },
-        chix(x, y, z, lat, lon, u, v) {
-            const n = fbm(x * 6, y * 6, z * 6, 4), ocean = mix([22, 64, 150], [44, 104, 196], ss(70, 0, Math.abs(lat)));
-            let col = land && land[v * TW + u] ? mix([56, 140, 54], [96, 168, 72], n) : ocean;
-            const a = angDeg(lat, lon, 21.3, -89.5);
-            col = mix(col, [255, 186, 90], ss(9, 1.5, a)); return mix(col, [255, 252, 228], ss(2.6, 0.8, a));
-        },
-        rodinia(x, y, z, lat, lon) {
-            const n = fbm(x * 2.6 + 11, y * 2.6, z * 2.6, 5), sp = fbm(x * 20 + 3, y * 20, z * 20, 3);
-            const d = angDeg(lat * 1.35, lon, -6, -20), r = 52 + 30 * (n - 0.5) * 2;
-            const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
-            if (d > r) return mix(ocean, [64, 150, 190], ss(r + 8, r, d) * 0.6);
-            return mix(mix([118, 92, 74], [160, 128, 98], sp), [92, 74, 62], ss(0.55, 0.75, n) * 0.6);
-        },
-        cambrian(x, y, z, lat) {
-            const n = fbm(x * 2.2 + 21, y * 2.2, z * 2.2, 5), sp = fbm(x * 20, y * 20 + 9, z * 20, 3);
-            const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
-            if (n < 0.56) return mix(ocean, [70, 168, 196], ss(0.5, 0.56, n) * 0.75);
-            return mix([150, 122, 94], [190, 160, 124], sp);
-        },
-        forest(x, y, z, lat) {
-            const n = fbm(x * 2.2 + 31, y * 2.2, z * 2.2, 5), sp = fbm(x * 18, y * 18, z * 18 + 5, 3);
-            const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
-            if (n < 0.53) return mix(ocean, [64, 156, 190], ss(0.48, 0.53, n) * 0.6);
-            const bare = mix([168, 140, 100], [196, 170, 128], sp), green = mix([46, 112, 48], [78, 142, 62], sp);
-            return mix(green, bare, ss(0.6, 0.68, n));
-        },
-        iceage(x, y, z, lat, lon, u, v) {
-            const i = (v * TW + u) * 3, n = fbm(x * 8, y * 8, z * 8, 3); let c = [earth[i], earth[i + 1], earth[i + 2]];
-            const edge = iceEdge(lon), land1 = land[v * TW + u], ln = lat + (n - 0.5) * 5;
-            const ice = land1 ? ss(edge - 1.5, edge + 1.5, ln) : ss(edge + 6, edge + 10, ln) * 0.6;
-            return mix(c, mix([226, 234, 242], [246, 249, 252], n), ice);
-        },
-        today(x, y, z, lat, lon, u, v) { const i = (v * TW + u) * 3; return [earth[i], earth[i + 1], earth[i + 2]]; },
-    };
+    // Everything that builds a surface texture lives in this one self-contained function, so the same
+    // code can run in a Web Worker (off the main thread) or, as a fallback, on the page itself.
+    function surfaces(TW, TH) {
+        const D = Math.PI / 180;
+        // ---------- noise ----------
+        const P = new Uint8Array(512); { let s = 7; const p = [...Array(256).keys()];
+            for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
+            for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+        const hv = (i, j, k) => P[P[P[i & 255] + (j & 255)] + (k & 255)] / 255;
+        const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+        function vnoise(x, y, z) {
+            const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = sm(x - xi), v = sm(y - yi), w = sm(z - zi);
+            return lerp(lerp(lerp(hv(xi, yi, zi), hv(xi + 1, yi, zi), u), lerp(hv(xi, yi + 1, zi), hv(xi + 1, yi + 1, zi), u), v),
+                        lerp(lerp(hv(xi, yi, zi + 1), hv(xi + 1, yi, zi + 1), u), lerp(hv(xi, yi + 1, zi + 1), hv(xi + 1, yi + 1, zi + 1), u), v), w);
+        }
+        function fbm(x, y, z, o) { let s = 0, a = 0.5, n = 0; for (let i = 0; i < o; i++) { s += a * vnoise(x, y, z); n += a; x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; } return s / n; }
+        const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
+        const angDeg = (la1, lo1, la2, lo2) => Math.acos(Math.max(-1, Math.min(1,
+            Math.sin(la1 * D) * Math.sin(la2 * D) + Math.cos(la1 * D) * Math.cos(la2 * D) * Math.cos((lo1 - lo2) * D)))) / D;
+
+        // ---------- surfaces ----------
+        let earth = null, land = null;       // earth.jpg resampled to TW x TH, and its land mask (set by setEarth)
+        const SURF = {
+            sun(x, y, z) { const n = fbm(x * 2.6 + 9, y * 2.6, z * 2.6, 5), m = fbm(x * 6, y * 6 + 3, z * 6, 3);
+                return mix([255, 249, 232], [246, 166, 58], ss(0.42, 0.72, n * 0.75 + m * 0.25)); },
+            proto(x, y, z) { const n = fbm(x * 3 + 2, y * 3, z * 3, 5), c = fbm(x * 9, y * 9 + 5, z * 9, 3), g = fbm(x * 16 + 7, y * 16, z * 16, 2);
+                let col = mix([34, 31, 29], [92, 84, 76], ss(0.3, 0.75, n)); col = mix(col, [120, 110, 98], ss(0.66, 0.74, c) * 0.6);
+                return mix(col, [255, 160, 55], ss(0.72, 0.78, g)); },
+            magma(x, y, z) { const n = fbm(x * 3, y * 3 + 1, z * 3, 4), m = 1 - Math.abs(2 * fbm(x * 4.5 + 3, y * 4.5, z * 4.5, 4) - 1);
+                const col = mix([112, 24, 12], [205, 72, 26], ss(0.35, 0.7, n)); return mix(col, [255, 205, 90], ss(0.86, 0.95, m)); },
+            oceans(x, y, z) { const n = fbm(x * 3, y * 3, z * 3 + 4, 4), c = fbm(x * 3.2 + 5, y * 3.2, z * 3.2, 5), v = fbm(x * 15, y * 15, z * 15 + 2, 2);
+                let col = mix([20, 28, 36], [42, 54, 64], n); col = mix(col, [236, 240, 243], ss(0.55, 0.66, c));
+                return mix(col, [240, 130, 50], ss(0.8, 0.84, v) * 0.9); },
+            life(x, y, z) { const n = fbm(x * 3, y * 3 + 2, z * 3, 4), i = fbm(x * 4 + 8, y * 4, z * 4, 5);
+                const col = mix([16, 84, 78], [32, 122, 106], n); return mix(col, [150, 112, 62], ss(0.67, 0.71, i)); },
+            oxid(x, y, z) { const n = fbm(x * 3, y * 3, z * 3 + 6, 4), r = fbm(x * 3.4 + 1, y * 3.4, z * 3.4, 5);
+                const col = mix([22, 60, 150], [40, 92, 190], n); return mix(col, mix([200, 86, 48], [150, 56, 36], n), ss(0.6, 0.64, r)); },
+            snow(x, y, z, lat) { const n = fbm(x * 5, y * 5, z * 5, 4), w = fbm(x * 4 + 3, y * 4, z * 4, 4);
+                const col = mix([214, 227, 237], [245, 248, 251], n); return mix(col, [104, 160, 198], ss(0.6, 0.64, w) * ss(26, 12, Math.abs(lat))); },
+            pangaea(x, y, z, lat, lon) {
+                const n = fbm(x * 3 + 4, y * 3, z * 3, 5), sp = fbm(x * 22, y * 22, z * 22, 2);
+                const d = angDeg(lat, lon, 2, 0), r = 58 + 26 * (n - 0.5) * 2;
+                const bite = angDeg(lat, lon, 4, 52) < 26 + 10 * (n - 0.5);
+                const ocean = mix([22, 64, 150], [44, 104, 196], ss(70, 0, Math.abs(lat)));
+                if (d > r || bite) return ocean;
+                const sand = mix([206, 180, 130], [230, 206, 158], sp);
+                return mix(sand, [70, 150, 58], ss(r - 16, r - 4, d));
+            },
+            chix(x, y, z, lat, lon, u, v) {
+                const n = fbm(x * 6, y * 6, z * 6, 4), ocean = mix([22, 64, 150], [44, 104, 196], ss(70, 0, Math.abs(lat)));
+                let col = land && land[v * TW + u] ? mix([56, 140, 54], [96, 168, 72], n) : ocean;
+                const a = angDeg(lat, lon, 21.3, -89.5);
+                col = mix(col, [255, 186, 90], ss(9, 1.5, a)); return mix(col, [255, 252, 228], ss(2.6, 0.8, a));
+            },
+            rodinia(x, y, z, lat, lon) {
+                const n = fbm(x * 2.6 + 11, y * 2.6, z * 2.6, 5), sp = fbm(x * 20 + 3, y * 20, z * 20, 3);
+                const d = angDeg(lat * 1.35, lon, -6, -20), r = 52 + 30 * (n - 0.5) * 2;
+                const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
+                if (d > r) return mix(ocean, [64, 150, 190], ss(r + 8, r, d) * 0.6);
+                return mix(mix([118, 92, 74], [160, 128, 98], sp), [92, 74, 62], ss(0.55, 0.75, n) * 0.6);
+            },
+            cambrian(x, y, z, lat) {
+                const n = fbm(x * 2.2 + 21, y * 2.2, z * 2.2, 5), sp = fbm(x * 20, y * 20 + 9, z * 20, 3);
+                const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
+                if (n < 0.56) return mix(ocean, [70, 168, 196], ss(0.5, 0.56, n) * 0.75);
+                return mix([150, 122, 94], [190, 160, 124], sp);
+            },
+            forest(x, y, z, lat) {
+                const n = fbm(x * 2.2 + 31, y * 2.2, z * 2.2, 5), sp = fbm(x * 18, y * 18, z * 18 + 5, 3);
+                const ocean = mix([24, 66, 152], [44, 104, 196], ss(70, 0, Math.abs(lat)));
+                if (n < 0.53) return mix(ocean, [64, 156, 190], ss(0.48, 0.53, n) * 0.6);
+                const bare = mix([168, 140, 100], [196, 170, 128], sp), green = mix([46, 112, 48], [78, 142, 62], sp);
+                return mix(green, bare, ss(0.6, 0.68, n));
+            },
+            iceage(x, y, z, lat, lon, u, v) {
+                const i = (v * TW + u) * 3, n = fbm(x * 8, y * 8, z * 8, 3); let c = [earth[i], earth[i + 1], earth[i + 2]];
+                const edge = iceEdge(lon), land1 = land[v * TW + u], ln = lat + (n - 0.5) * 5;
+                const ice = land1 ? ss(edge - 1.5, edge + 1.5, ln) : ss(edge + 6, edge + 10, ln) * 0.6;
+                return mix(c, mix([226, 234, 242], [246, 249, 252], n), ice);
+            },
+            today(x, y, z, lat, lon, u, v) { const i = (v * TW + u) * 3; return [earth[i], earth[i + 1], earth[i + 2]]; },
+        };
+        // southern edge of the ice at the Last Glacial Maximum, rough, by longitude
+        const ICE = [[-180, 62], [-150, 58], [-125, 47], [-95, 39], [-75, 41], [-60, 46], [-40, 60], [-20, 60], [-8, 53], [10, 51], [30, 53], [60, 62], [120, 66], [180, 62]];
+        function iceEdge(lon) { for (let i = 1; i < ICE.length; i++) if (lon <= ICE[i][0]) { const [x0, y0] = ICE[i - 1], [x1, y1] = ICE[i]; return y0 + (y1 - y0) * (lon - x0) / (x1 - x0); } return 62; }
+        function rows(k, t, v0, v1) {
+            const f = SURF[k];
+            for (let v = v0; v < v1; v++) { const lat = 90 - (v + 0.5) / TH * 180, cl = Math.cos(lat * D), y = Math.sin(lat * D);
+                for (let u = 0; u < TW; u++) { const lon = (u + 0.5) / TW * 360 - 180, c = f(cl * Math.cos(lon * D), y, cl * Math.sin(lon * D), lat, lon, u, v), i = (v * TW + u) * 3;
+                    t[i] = c[0]; t[i + 1] = c[1]; t[i + 2] = c[2]; } }
+        }
+        const needsEarth = k => k === 'today' || k === 'chix' || k === 'iceage';
+        return { rows, needsEarth, setEarth(e, l) { earth = e; land = l; }, hasEarth: () => !!earth };
+    }
+    const SF = surfaces(TW, TH), needsEarth = SF.needsEarth;
+    const lerp = (a, b, t) => a + (b - a) * t;
     // shading per surface: emissive, specular strength, haze colour and strength
     const LOOK = {
         sun: { emit: 1 }, proto: { spec: 0, haze: [0, 0, 0], hz: 0 }, magma: { spec: 0.1, haze: [255, 120, 40], hz: 0.5 },
@@ -139,33 +158,29 @@
         forest: { spec: 0.3, haze: [150, 190, 255], hz: 0.5 }, iceage: { spec: 0.3, haze: [170, 200, 255], hz: 0.5 },
         today: { spec: 0.35, haze: [150, 190, 255], hz: 0.5 },
     };
-    // southern edge of the ice at the Last Glacial Maximum, rough, by longitude
-    const ICE = [[-180, 62], [-150, 58], [-125, 47], [-95, 39], [-75, 41], [-60, 46], [-40, 60], [-20, 60], [-8, 53], [10, 51], [30, 53], [60, 62], [120, 66], [180, 62]];
-    function iceEdge(lon) { for (let i = 1; i < ICE.length; i++) if (lon <= ICE[i][0]) { const [x0, y0] = ICE[i - 1], [x1, y1] = ICE[i]; return y0 + (y1 - y0) * (lon - x0) / (x1 - x0); } return 62; }
     const tex = {};
-    const part = {};                           // textures being built a few rows at a time in idle time
-    function rows(k, t, v0, v1) {
-        const f = SURF[k];
-        for (let v = v0; v < v1; v++) { const lat = 90 - (v + 0.5) / TH * 180, cl = Math.cos(lat * D), y = Math.sin(lat * D);
-            for (let u = 0; u < TW; u++) { const lon = (u + 0.5) / TW * 360 - 180, c = f(cl * Math.cos(lon * D), y, cl * Math.sin(lon * D), lat, lon, u, v), i = (v * TW + u) * 3;
-                t[i] = c[0]; t[i + 1] = c[1]; t[i + 2] = c[2]; } }
-    }
-    const needsEarth = k => k === 'today' || k === 'chix' || k === 'iceage';
+    const part = {};                           // fallback only: textures being built a few rows at a time in idle time
+    let worker = null;
+    const asked = {};
     function texture(k) {
         if (tex[k]) return tex[k];
         if (needsEarth(k) && !earth) return failed ? texture('pangaea') : null;
+        if (k === 'today') return (tex.today = earth);                 // today is the photo itself
+        if (worker) { if (!asked[k]) { asked[k] = 1; worker.postMessage({ need: k }); } return null; }
         const p = part[k] || { t: new Uint8ClampedArray(TW * TH * 3), v: 0 };
-        rows(k, p.t, p.v, TH); delete part[k];
+        SF.rows(k, p.t, p.v, TH); delete part[k];
         return (tex[k] = p.t);
     }
-    let failed = false;
-    const im = new Image(); im.onerror = () => { failed = true; dirty = true; kick(); }; im.src = ROOT + 'assets/earth.jpg';
+    let failed = false, earth = null, land = null;
+    const im = new Image(); im.onerror = () => { failed = true; if (worker) worker.postMessage({ failed: true }); dirty = true; kick(); }; im.src = ROOT + 'assets/earth.jpg';
     im.onload = () => {
         const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
         g.drawImage(im, 0, 0, TW, TH); const d = g.getImageData(0, 0, TW, TH).data;
         earth = new Uint8ClampedArray(TW * TH * 3); land = new Uint8Array(TW * TH);
         for (let i = 0, j = 0; i < TW * TH; i++, j += 4) { earth[i * 3] = d[j]; earth[i * 3 + 1] = d[j + 1]; earth[i * 3 + 2] = d[j + 2];
             land[i] = d[j + 2] < d[j] * 1.25 + 12 || d[j + 1] > d[j + 2] ? 1 : 0; }
+        SF.setEarth(earth, land); tex.today = earth;
+        if (worker) worker.postMessage({ earth, land });
         dirty = true; kick();
     };
 
@@ -186,7 +201,8 @@
         for (let ch = 0; ch < 3; ch++) c[ch] = lerp(c[ch] * light + s, L.haze[ch], hz);
     }
     function render(kA, kB, m, lon0) {
-        const tA = texture(kA) || texture('pangaea'), tB = m > 0 ? (texture(kB) || tA) : null;
+        const tA = texture(kA) || (worker ? null : texture('pangaea')), tB = m > 0 ? (texture(kB) || tA) : null;
+        if (!tA) return false;                   // surface still being built in the worker
         out.fill(0);
         for (let i = 0; i < px.length; i += 7) {
             const o = px[i], v = px[i + 1], lon = lon0 + px[i + 2];
@@ -246,7 +262,8 @@
     const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     function frame(now) {
         raf = 0; const dt = last ? Math.min(64, now - last) : 16; last = now;
-        if (m < 1) {
+        if (m < 1 && !texture(ST[cur].k)) { tStart = now; m = reduced ? 1 : 0; }    // hold the blend until the surface has arrived
+        else if (m < 1) {
             const t = reduced ? 1 : Math.min(1, (now - tStart) / TR), e = ease(t);
             m = t; lon = lerp(lonFrom, lonTo, e);
             dirty = true;
@@ -254,7 +271,7 @@
         if (!dragging && thumbP !== pos(cur)) { const tt = reduced ? 1 : Math.min(1, (now - thumbT) / TR); thumbP = tt >= 1 ? pos(cur) : lerp(thumbFrom, pos(cur), ease(tt)); scrub(thumbP); }
         if (!auto && !reduced && !dragging && !spinning && lastInput && now - lastInput > 7000) { auto = true; hold = 0; lastInput = 0; }
         if (auto && m >= 1 && !dragging) { hold += dt; if (hold > (cur === LAST ? HOLD_TODAY : HOLD)) go((cur + 1) % N, now); }
-        if (dirty) { const ok = m >= 1 ? render(ST[cur].k, ST[cur].k, 0, lon) : render(ST[from].k, ST[cur].k, m, lon); dirty = false; }
+        if (dirty) { const ok = m >= 1 ? render(ST[cur].k, ST[cur].k, 0, lon) : render(ST[from].k, ST[cur].k, m, lon); dirty = !ok; }
         if (visible && !document.hidden && (!reduced || m < 1)) raf = requestAnimationFrame(frame); else last = 0;
     }
     function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
@@ -282,9 +299,30 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
     caption(cur); scrub(thumbP); kick();
-    // build the other surfaces in idle time so the first transitions do not stall
+    // build the other surfaces off the main thread, in the order the autoplay reaches them
+    let q = [...new Set(ST.map(s => s.k))].filter(k => k !== 'today');
     const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-    let q = [...new Set(ST.map(s => s.k))];
+    try {
+        const src = `const surfaces = ${surfaces.toString()};
+const SF = surfaces(${TW}, ${TH}); let q = ${JSON.stringify(q)}, failed = false, busy = false;
+onmessage = e => { const d = e.data;
+    if (d.earth) SF.setEarth(d.earth, d.land);
+    if (d.failed) { failed = true; q = q.filter(k => !SF.needsEarth(k)); }
+    if (d.need && q.includes(d.need)) q = [d.need, ...q.filter(k => k !== d.need)];
+    pump(); };
+function pump() { if (!busy) { busy = true; setTimeout(step, 0); } }
+function step() { busy = false;
+    const k = q.find(k => !SF.needsEarth(k) || SF.hasEarth()); if (!k) return;
+    q = q.filter(x => x !== k);
+    const t = new Uint8ClampedArray(${TW} * ${TH} * 3); SF.rows(k, t, 0, ${TH});
+    postMessage({ k, t }, [t.buffer]); pump(); }
+pump();`;
+        const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        worker = new Worker(url);
+        worker.onmessage = e => { tex[e.data.k] = e.data.t; dirty = true; kick(); };
+        worker.onerror = () => { worker = null; dirty = true; idle(warm); kick(); };
+        if (earth) worker.postMessage({ earth, land }); else if (failed) worker.postMessage({ failed: true });
+    } catch (e) { worker = null; }
     const warm = dl => {
         const until = performance.now() + (dl && dl.timeRemaining ? Math.max(4, dl.timeRemaining() - 1) : 8);
         while (q.length && performance.now() < until) {
@@ -292,11 +330,11 @@
             if (tex[k]) { q.shift(); continue; }
             if (needsEarth(k) && !earth) { if (failed) { q.shift(); continue; } q.push(q.shift()); if (q.every(x => tex[x] || needsEarth(x))) break; continue; }
             const p = part[k] || (part[k] = { t: new Uint8ClampedArray(TW * TH * 3), v: 0 });
-            const v1 = Math.min(TH, p.v + 8); rows(k, p.t, p.v, v1); p.v = v1;
+            const v1 = Math.min(TH, p.v + 8); SF.rows(k, p.t, p.v, v1); p.v = v1;
             if (p.v >= TH) { tex[k] = p.t; delete part[k]; q.shift(); }
         }
         if (q.some(k => !tex[k] && (!needsEarth(k) || earth))) idle(warm);
         else if (q.length && !earth && !failed) setTimeout(() => idle(warm), 300);
     };
-    idle(warm);
+    if (!worker) idle(warm);
 })();
