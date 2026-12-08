@@ -1,5 +1,5 @@
 /* The hero: Earth through time, from the Big Bang to today, with a tick scrubber beneath it.
-   Canvas only, no libraries. Surfaces are generated from noise; "Today" uses assets/earth.jpg.
+   Canvas only, no libraries. Surfaces are generated from noise; "Today" uses assets/earth.webp.
    Plays on its own until the visitor drags or uses the arrow keys. Reduced motion: no spin, no autoplay. */
 (() => {
     const fig = document.querySelector('.globe'), cv = fig && fig.querySelector('canvas'); if (!cv) return;
@@ -172,7 +172,7 @@
         return (tex[k] = p.t);
     }
     let failed = false, earth = null, land = null;
-    const im = new Image(); im.onerror = () => { failed = true; if (worker) worker.postMessage({ failed: true }); dirty = true; kick(); }; im.src = ROOT + 'assets/earth.jpg';
+    const im = new Image(); im.onerror = () => { failed = true; if (worker) worker.postMessage({ failed: true }); dirty = true; kick(); }; im.src = ROOT + 'assets/earth.webp';
     im.onload = () => {
         const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
         g.drawImage(im, 0, 0, TW, TH); const d = g.getImageData(0, 0, TW, TH).data;
