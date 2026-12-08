@@ -13,7 +13,7 @@ A one-page site in English, French and German: an introduction with a globe and 
 - `globe.js`: the globe and timeline in the introduction.
 - `assets/projects/`: WebP images of each project at several widths. Each one is a real output of the study (see below).
 - `assets/fonts/`: self-hosted fonts (Satoshi, Zodiak, Newsreader, Geist Mono) and `range-dash*.woff`, an en dash taken from DejaVu Sans, because Satoshi's en dash is almost as wide as an em dash.
-- `assets/earth.jpg`, `assets/globe-still.webp`: the globe texture and its still image when scripts are off.
+- `assets/earth.webp`, `assets/globe-still.webp`: the globe texture and its still image when scripts are off.
 - `assets/og.png`: the image shown in link previews.
 - `404.html`, `robots.txt`, `sitemap.xml`, `favicon.svg`.
 

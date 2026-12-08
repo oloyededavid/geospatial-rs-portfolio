@@ -73,7 +73,7 @@
             Math.sin(la1 * D) * Math.sin(la2 * D) + Math.cos(la1 * D) * Math.cos(la2 * D) * Math.cos((lo1 - lo2) * D)))) / D;
 
         // ---------- surfaces ----------
-        let earth = null, land = null;       // earth.jpg resampled to TW x TH, and its land mask (set by setEarth)
+        let earth = null, land = null;       // earth.webp (already TW x TH), and its land mask (set by setEarth)
         const SURF = {
             sun(x, y, z) { const n = fbm(x * 2.6 + 9, y * 2.6, z * 2.6, 5), m = fbm(x * 6, y * 6 + 3, z * 6, 3);
                 return mix([255, 249, 232], [246, 166, 58], ss(0.42, 0.72, n * 0.75 + m * 0.25)); },
