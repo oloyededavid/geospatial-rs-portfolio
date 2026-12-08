@@ -82,7 +82,6 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .site-nav a:hover { color: var(--ink); }
 .site-nav a[aria-current="true"] { color: var(--ink); }
 
-
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--rule); padding-block: var(--s-6) var(--s-7); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3) var(--s-6); font-size: var(--fs-small); color: var(--ink-3); }
@@ -249,7 +248,6 @@ html { scroll-padding-top: 72px; }
 
 /* title block on the sheet, now secondary to the introduction */
 
-
 /* ================= footer ================= */
 .site-footer .wrap { display: grid; gap: var(--s-5); }
 .f-credits { font-size: .8125rem; color: var(--ink-3); }
@@ -316,7 +314,6 @@ html { scroll-padding-top: 72px; }
 .js .inset.in .inset-media img { transform: scale(1); }
 .inset:hover .inset-media img { transform: scale(1.03); }
 
-
 @media (prefers-reduced-motion: reduce) {
   .js .hello h1 .w > span, .js .hello .hello-body, .js .hello .hello-actions { animation: none; transform: none; opacity: 1; }
   .js .inset .inset-media { clip-path: none; transition: none; } .inset-media img, .js .inset.in .inset-media img { transform: none; transition: none; }
@@ -382,11 +379,6 @@ html { scroll-padding-top: 72px; }
 @media (max-width: 1000px) { .legend .leg-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .legend .leg-list { grid-template-columns: 1fr; } }
 
-/* ================= Lagos: wide row ================= */
-.inset--wide { grid-template-columns: 1fr; gap: var(--s-5); }
-.inset--wide .inset-text { max-width: 46rem; }
-.inset--wide .inset-link::after { content: none; }
-
 /* ================= subtle motion ================= */
 .js .inset .tags li { opacity: 0; transform: translateY(6px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--k) * 60ms + .15s); }
 .js .inset.in .tags li { opacity: 1; transform: none; }
@@ -405,42 +397,6 @@ html { scroll-padding-top: 72px; }
   .sec-head::before { transform: none; transition: none; }
 }
 
-/* ================= Lagos explorer (the 6 Nov explorer, large) ================= */
-.lx { display: grid; grid-template-columns: minmax(0, 1fr) 340px; padding: 0; overflow: hidden; border-radius: var(--r); border: 1px solid var(--rule); }
-.lx-stage { position: relative; min-height: 470px; background: #e9e9e6; }
-.lx-map { position: absolute; inset: 0; font-family: var(--text); }
-.lx-tabs { position: absolute; top: 14px; left: 14px; z-index: 500; display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); max-width: calc(100% - 80px); }
-.lx-tabs button { font: 500 .8125rem/1 var(--text); color: var(--ink-2); background: transparent; border: 0; border-radius: 7px; padding: 9px 11px; cursor: pointer; position: relative; overflow: hidden; transition: color .2s, background .2s; }
-.lx-tabs button:hover { color: var(--ink); background: #f3f3f1; }
-.lx-tabs button[aria-selected="true"] { color: #fff; background: #c2470f; }
-.lx-tabs button.auto::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: rgba(255,255,255,.8); transform-origin: 0 50%; animation: seg 3.6s linear forwards; }
-.lx-legend { position: absolute; left: 14px; bottom: 14px; z-index: 500; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 12px 14px; width: 260px; }
-.lx-lt { font-weight: 700; font-size: .8125rem; }
-.lx-ramp { display: block; height: 8px; border-radius: 4px; margin-top: 8px; }
-.lx-lr { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
-.lx-lab { background: rgba(255,255,255,.94); border-radius: 5px; padding: 2px 6px; font-size: 11px; white-space: nowrap; color: var(--ink-2); transform: translate(-50%, -50%); width: max-content !important; height: auto !important; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.lx-lab b { color: var(--ink); font-weight: 700; margin-right: 3px; }
-.lx-tip { font-family: var(--text); font-size: 12.5px; border-radius: 6px; }
-.leaflet-path-interactive { transition: fill .8s var(--ease), fill-opacity .3s; }
-.lx-panel { border-left: 1px solid var(--rule); padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
-.lx-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-.lx-sel { font: 400 .9375rem var(--text); padding: 9px 10px; border: 1px solid var(--rule); border-radius: var(--r-s); background: #fff; color: var(--ink); }
-.lx-name { font-family: var(--display); font-weight: 700; font-size: 1.5rem; margin: 6px 0 0; }
-.lx-sub { font-size: .8125rem; color: var(--ink-3); }
-.lx-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-.lx-c { border: 1px solid var(--rule); border-radius: 8px; padding: 10px; transition: border-color .3s, background .3s; }
-.lx-c.on { border-color: #c2470f; background: #fff8f3; }
-.lx-c p { font-size: .75rem; color: var(--ink-2); }
-.lx-c b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.375rem; margin: 2px 0; }
-.lx-c b small { font-family: var(--text); font-weight: 400; font-size: .75rem; color: var(--ink-3); }
-.lx-c span { font-size: .6875rem; color: var(--ink-3); line-height: 1.35; display: block; }
-.lx-note { margin-top: auto; font-size: .75rem; color: var(--ink-3); line-height: 1.45; }
-.js .lx { opacity: 0; transform: translateY(10px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.js .lx.ready { opacity: 1; transform: none; }
-@media (max-width: 959px) { .lx { grid-template-columns: 1fr; } .lx-stage { min-height: 440px; } .lx-panel { border-left: 0; border-top: 1px solid var(--rule); max-height: none; } .lx-legend { width: 200px; } }
-@media (max-width: 520px) { .lx-tabs button { padding: 8px 8px; font-size: .75rem; } .lx-legend { display: none; } }
-@media (prefers-reduced-motion: reduce) { .js .lx { opacity: 1; transform: none; } .lx-tabs button.auto::after { animation: none; } }
-
 /* fewer, quieter lines */
 .mapbox { border-bottom: 0 !important; }
 .about { border-top: 0; }
@@ -448,24 +404,6 @@ html { scroll-padding-top: 72px; }
 .legend .leg { border-top-color: var(--rule); }
 .site-footer { border-top: 1px solid var(--rule); }
 .collar-top.scrolled { border-bottom-color: var(--rule); }
-
-/* Lagos: a self-playing tour */
-.lx { position: relative; }
-.lx-tab { font: 500 .8125rem/1 var(--text); color: var(--ink-2); border-radius: 7px; padding: 9px 11px; transition: color .3s, background .3s; }
-.lx-tab.on { color: #fff; background: #c2470f; }
-p.lx-sel { padding: 9px 10px; border: 1px solid var(--rule); border-radius: var(--r-s); font-size: .9375rem; }
-.lx-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 900; pointer-events: none; opacity: 0; transition: transform 1s cubic-bezier(.45,.05,.2,1), opacity .4s; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
-.lx.touring .lx-cursor { opacity: 1; }
-.lx-cursor svg { width: 100%; height: 100%; fill: #141412; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; transform-origin: 5px 3px; transition: transform .15s; }
-.lx-cursor.down svg { transform: scale(.82); }
-.lx-cursor::after { content: ''; position: absolute; left: -9px; top: -9px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c2470f; opacity: 0; transform: scale(.4); }
-.lx-cursor.down::after { animation: ripple .5s ease-out; }
-@keyframes ripple { 0% { opacity: .8; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.4); } }
-.lx-cover { position: absolute; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: flex-end; padding: 14px; border-radius: var(--r); }
-.lx-cover span { background: var(--ink); color: #fff; font-size: .8125rem; font-weight: 500; padding: 8px 12px; border-radius: var(--r-s); opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
-.lx-cover:hover span, .lx-cover:focus-visible span { opacity: 1; transform: none; }
-.lx-cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.lx-stage .leaflet-container { cursor: default; }
 
 /* ================= hero globe: Earth through time, with a tick scrubber ================= */
 .globe { text-align: center; }
@@ -517,7 +455,7 @@ p.lx-sel { padding: 9px 10px; border: 1px solid var(--rule); border-radius: var(
 @media (max-width: 720px) { .sk-row { grid-template-columns: 1fr; gap: 8px; } .sk-h { padding-top: 0; } .sk-body { padding-inline: var(--s-4); } .sk { margin-inline: calc(-1 * var(--s-2)); } }
 @media (prefers-reduced-motion: reduce) { .sk-list li { transition: none; } .sk-list li:hover { transform: none; } }
 
-/* ================= round 3: skills, projects heading, hero name, Lagos ================= */
+/* ================= round 3: skills, projects heading, hero name ================= */
 .sk-list { align-items: flex-start; align-content: flex-start; }
 .sk-list li { height: 32px; padding: 0 11px 0 9px; line-height: 1; white-space: nowrap; }
 .sk-row { align-items: start; }
@@ -528,17 +466,6 @@ p.lx-sel { padding: 9px 10px; border: 1px solid var(--rule); border-radius: var(
 @media (max-width: 720px) { .sk-list li { white-space: normal; } }
 
 .hello-me { font-weight: 500; color: var(--ink); }
-
-/* Lagos: line the card up with the text column, as in the reference */
-figure.lx { margin: var(--s-2) 0 0; width: 100%; }
-@media (max-width: 959px) {
-  .lx-stage { min-height: 380px; }
-  .lx-tabs { right: 10px; left: 10px; top: 10px; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .lx-tabs::-webkit-scrollbar { display: none; }
-  .lx-tabs button { flex: none; }
-}
-@media (max-width: 520px) { .lx-stage { min-height: 340px; } .lx-tabs button { padding: 8px 10px; font-size: .75rem; } }
-@media (max-width: 959px) { .lx-tabs > * { flex: none; white-space: nowrap; } }
 
 /* ================= round 4: one shared column for About, Skills and contact ================= */
 .about .wrap > .ab, .about .wrap > .sk { max-width: 76rem; margin-inline: auto; }
@@ -552,8 +479,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .sk-list { gap: 6px; }
 .sk-list li { height: 30px; font-size: .8125rem; padding: 0 10px 0 8px; gap: 6px; }
 @media (max-width: 720px) { .about .ab { padding-inline: 0; } .sk-row { grid-template-columns: 1fr; } }
-/* Lagos: hide hairline seams between basemap tiles at fractional zoom */
-.lx .leaflet-container { background: #e8e8e6; }
+
 .sk-h { padding-top: 8px; line-height: 1.4; }
 @media (max-width: 720px) { .sk-h { line-height: 1.4; } }
 
@@ -581,8 +507,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .ab-text .ab-lead { text-align: left; }
 /* one corner language: small and squared */
 :root { --r: 6px; --r-s: 4px; --r-xs: 3px; }
-.lx-tabs, .lx-legend { border-radius: 6px; }
-.lx-tabs button, .lx-tab, .lx-c { border-radius: 4px; }
+
 .sk-list li { border-radius: 4px; }
 .ab-chip { border-radius: 5px; }
 /* quieter ticker */
@@ -647,9 +572,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .inset .inset-media { order: -1; border-radius: 15px; border: 1px solid #edece8; }
 .inset .inset-text { max-width: none; padding: 20px 14px 10px; }
 .inset h3 { font-size: clamp(1.375rem, 1.9vw, 1.75rem); }
-.inset--wide { grid-column: 1 / -1; }
-.inset--wide .inset-text { order: 1; max-width: 52rem; }
-.inset--wide figure.lx { order: -1; margin: 0; border-radius: 15px; }
+
 @media (max-width: 860px) { .inset-list { grid-template-columns: 1fr; gap: 18px; } }
 @media (prefers-reduced-motion: reduce) { .inset:hover { transform: none; } }
 .inset .inset-text { display: flex; flex-direction: column; flex: 1; }
@@ -725,7 +648,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
   .site-nav::-webkit-scrollbar { display: none; }
   .site-nav a { flex: 1 0 auto; justify-content: center; padding: 0 12px !important; }
 }
-@media (max-width: 1100px) { .lx-tabs { right: 10px; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .lx-tabs > * { flex: none; white-space: nowrap; } }
+
 .inset .tags { -webkit-mask-image: none; mask-image: none; }
 .inset .tags li.off { display: none; }
 /* header: name left, nav right */
@@ -757,9 +680,8 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .site-nav a[aria-current="true"] { font-weight: 400; }
 .site-nav a::before { content: ""; position: absolute; left: -12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); opacity: 0; transform: scale(.3); transition: opacity .25s, transform .3s var(--ease); }
 .site-nav a[aria-current="true"]::before { opacity: 1; transform: none; }
-/* visual review: Lagos labels on small screens, legend size, skills on tablets, learning contrast */
-@media (max-width: 1100px) { .lx-legend { width: 200px; padding: 10px 12px; } }
-@media (max-width: 700px) { .lx .lx-lab, .lx .leaflet-tooltip { display: none !important; } }
+/* visual review: skills on tablets, learning contrast */
+
 @media (max-width: 1100px) { .sk-row { grid-template-columns: 10rem minmax(0, 1fr); } }
 @media (max-width: 720px) { .sk-row { grid-template-columns: 1fr; } }
 .sk-row--next li { color: var(--ink-2); border-color: #cfcec8; }
@@ -785,7 +707,7 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 .cta { height: 40px; padding: 0 20px; font-size: .875rem; letter-spacing: .08em; font-weight: 500; }
 .inset .inset-desc { font-size: 1.0625rem; line-height: 1.75; color: var(--ink-2); max-width: none; }
 @media (max-width: 560px) { .inset .inset-desc { font-size: 1rem; } }
-.inset--wide .inset-desc { max-width: 40rem; }
+
 /* cards: no hover shadow; one fixed map with a study-area caption */
 .inset:hover { box-shadow: 0 1px 2px rgba(20, 20, 18, .03); }
 .map-cap { position: absolute; left: 14px; bottom: 14px; max-width: calc(100% - 28px); margin: 0; padding: 6px 11px; border-radius: 6px; background: rgba(20, 20, 18, .82); color: #fff; font-size: .8125rem; line-height: 1.35; z-index: 2; }
@@ -795,15 +717,14 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 @media (prefers-reduced-motion: reduce) { .ab-text .rw { color: inherit; transition: none; } }
 /* card titles: balanced breaks, up to three lines */
 .inset h3 { text-wrap: balance; max-width: 34ch; }
-.inset--wide h3 { max-width: 34ch; }
+
 .inset h3 { max-width: none; font-size: clamp(1.4rem, 1.95vw, 1.875rem); line-height: 1.15; }
 @media (max-width: 1100px) { .inset h3 { font-size: 1.375rem; } }
 @media (max-width: 560px) { .inset h3 { font-size: 1.25rem; } }
-.inset--wide h3 { max-width: 30ch; }
+
 .ab-pic:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* contact: centred, short, small buttons */
-
 
 /* footer: one quiet line of links between copyright and credits */
 .site-footer { padding-block: var(--s-6); }
@@ -856,12 +777,9 @@ figure.lx { margin: var(--s-2) 0 0; width: 100%; }
 /* skills: fall back to wrapping whenever the even grid would not fit (also at large text sizes) */
 @media (max-width: 87em) { .sk-list { display: flex !important; flex-wrap: wrap; } }
 @media (max-width: 87em) { .about .wrap > .sk { margin-inline: 0 !important; } }
-/* without JavaScript: still images instead of the globe and the Lagos tour */
+/* without JavaScript: a still image instead of the globe */
 html:not(.js) .globe canvas, html:not(.js) .g-rule, html:not(.js) .g-ends, html:not(.js) .g-cap, html:not(.js) .g-line { display: none; }
 .globe-still { display: block; width: min(100%, 330px); height: auto; margin: 0 auto; }
-.lx-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-html:not(.js) .lx-tabs, html:not(.js) .lx-legend, html:not(.js) .lx-panel { display: none; }
-html:not(.js) .lx { grid-template-columns: 1fr; }
 
 /* ================= one design language: 6 px buttons, 14 px cards, solid hairlines ================= */
 :root { --line-soft: #e6e5e0; }
@@ -871,20 +789,14 @@ html:not(.js) .lx { grid-template-columns: 1fr; }
 .lang { border-radius: 8px; } .lang a { border-radius: 6px; }
 /* cards: subtle corners */
 .inset, .inset:first-child { border-radius: 14px; border-color: var(--line-soft); }
-.inset .inset-media, .inset--wide figure.lx { border-radius: 10px; }
+.inset .inset-media { border-radius: 10px; }
 /* skills: solid hairline frame, no crosshairs */
 .sk { border: 1px solid var(--line-soft) !important; border-radius: 14px; }
 .sk::before, .sk::after, .sk-x { display: none !important; }
 .sh--in { border-bottom: 1px solid var(--line-soft) !important; }
 .sk-row--next { border-top: 1px solid var(--line-soft) !important; }
 .sk-row--next li { border-style: solid; }
-/* Lagos card: text in two columns under the map on wide screens */
-@media (min-width: 1100px) {
-  .inset--wide .inset-text { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s-8); max-width: none !important; }
-  .inset--wide .tags, .inset--wide h3 { grid-column: 1; }
-  .inset--wide .inset-desc { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0; }
-  .inset--wide .inset-actions { grid-column: 2; grid-row: 3; padding-top: var(--s-4); }
-}
+
 /* globe about 20% larger */
 .globe canvas, .globe-still { width: min(100%, 400px); }
 @media (max-width: 899px) { .globe { max-width: 400px; } }
@@ -899,12 +811,8 @@ html:not(.js) .lx { grid-template-columns: 1fr; }
 /* hero tool tags: inline so line spacing stays even and commas sit right after them */
 .hello-body .chip { display: inline; padding: 3px 8px 3px 6px; line-height: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .hello-body .chip svg { display: inline-block; vertical-align: -2px; margin-right: 6px; }
-/* Lagos tabs wrap on small phones instead of being cut off */
-@media (max-width: 480px) { .lx-tabs { flex-wrap: wrap !important; overflow: visible !important; } .lx-stage { min-height: 380px; } }
-@media (max-width: 400px) { .scale span:first-of-type { display: none; } }
 
-/* Leaflet's plus-lighter blend leaves light seams between map tiles at fractional zoom on a light basemap */
-.leaflet-container img.leaflet-tile { mix-blend-mode: normal; }
+@media (max-width: 400px) { .scale span:first-of-type { display: none; } }
 
 /* project cards: one label on the map */
 .inset .inset-media .map-cap { display: none; }
