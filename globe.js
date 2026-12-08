@@ -201,7 +201,7 @@
         for (let ch = 0; ch < 3; ch++) c[ch] = lerp(c[ch] * light + s, L.haze[ch], hz);
     }
     function render(kA, kB, m, lon0) {
-        const tA = texture(kA) || (worker ? null : texture('pangaea')), tB = m > 0 ? (texture(kB) || tA) : null;
+        const tA = texture(kA) || (m > 0 ? texture(kB) : null) || (worker ? null : texture('pangaea')), tB = m > 0 ? (texture(kB) || tA) : null;
         if (!tA) return false;                   // surface still being built in the worker
         out.fill(0);
         for (let i = 0; i < px.length; i += 7) {
@@ -319,7 +319,10 @@ function step() { busy = false;
 pump();`;
         const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
         worker = new Worker(url);
-        worker.onmessage = e => { tex[e.data.k] = e.data.t; dirty = true; kick(); };
+        worker.onmessage = e => {
+            URL.revokeObjectURL(url); tex[e.data.k] = e.data.t; dirty = true; kick();
+            if (q.every(k => tex[k] || (failed && needsEarth(k)))) { worker.terminate(); worker = null; }   // all surfaces built
+        };
         worker.onerror = () => { worker = null; dirty = true; idle(warm); kick(); };
         if (earth) worker.postMessage({ earth, land }); else if (failed) worker.postMessage({ failed: true });
     } catch (e) { worker = null; }
