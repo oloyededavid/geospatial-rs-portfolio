@@ -4,18 +4,7 @@ Source for [oloyededavid.github.io/geospatial-rs-portfolio](https://oloyededavid
 
 A one-page site in English, French and German: an introduction with a globe and timeline, a searchable card for each of the nine projects that opens its study site, and an About section with skills. Static files only, served by GitHub Pages from `main`.
 
-## Files
 
-- `index.html`: the English page and the source for the translations.
-- `fr/index.html`, `de/index.html`: generated from `index.html` and `i18n/*.json`. Do not edit them by hand.
-- `styles.css`: one stylesheet, with design tokens (colour, type, spacing) at the top.
-- `script.js`: reveal on scroll, the current section in the header and the language switch. The page reads correctly without it.
-- `globe.js`: the globe and timeline in the introduction.
-- `assets/projects/`: WebP images of each project at several widths. Each one is a real output of the study (see below).
-- `assets/fonts/`: self-hosted fonts (Satoshi, Zodiak, Newsreader, Geist Mono) and `range-dash*.woff`, an en dash taken from DejaVu Sans, because Satoshi's en dash is almost as wide as an em dash.
-- `assets/earth.webp`, `assets/globe-still.webp`: the globe texture and its still image when scripts are off.
-- `assets/og.png`: the image shown in link previews.
-- `404.html`, `robots.txt`, `sitemap.xml`, `favicon.svg`.
 
 ## Tools
 
